@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl" id="html-tag">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title id="tab-title">ئەنجامدانا سەبنێتێ ب ساناهی — IPv4 Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .bit {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(206, 198, 198, 0.18);
+            border-radius: 10px;
+            font-weight: 700;
+            user-select: none;
+        }
+        
+        .bit.net {
+            background: rgba(59, 130, 246, .35);
+        }
+        
+        .bit.host {
+            background: rgba(244, 63, 94, .30);
+        }
+        
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        
+        .glass {
+            background: rgba(2, 6, 23, .55);
+            border: 1px solid rgba(255, 255, 255, .12);
+            backdrop-filter: blur(10px);
+        }
+        
+        .shadow-soft {
+            box-shadow: 0 14px 50px rgba(2, 6, 23, .35);
+        }
+        
+        input {
+            direction: ltr;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-950 text-slate-100">
+    <header class="relative overflow-hidden">
+        <!-- Background Elements -->
+        <div class="absolute inset-0">
+            <div class="absolute inset-0 bg-gradient-to-b from-sky-600 via-indigo-900 to-slate-950"></div>
+            <svg class="absolute inset-0 opacity-30" viewBox="0 0 1200 420" preserveAspectRatio="none">
+        <circle cx="80" cy="80" r="3" fill="white" />
+        <circle cx="910" cy="110" r="2.6" fill="white" />
+      </svg>
+            <div class="absolute right-10 top-10 h-28 w-28 rounded-full bg-white/10 blur-xl"></div>
+            <svg class="absolute bottom-0 left-0 right-0 w-full" viewBox="0 0 1440 280" preserveAspectRatio="none">
+        <path d="M0,210 C190,250 380,160 560,200 C720,235 880,300 1040,245 C1220,182 1340,180 1440,205 L1440,280 L0,280 Z" fill="rgba(15,23,42,.95)"></path>
+      </svg>
+        </div>
+
+        <div class="relative mx-auto max-w-6xl px-4 py-10">
+            <!-- LANGUAGE SWITCHER -->
+            <div class="flex justify-end mb-6">
+                <button id="langSwitcher" class="px-5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md flex items-center gap-3 transition-all active:scale-95">
+          <span class="text-xl">🌐</span>
+          <span id="langText" class="font-bold">English</span>
+        </button>
+            </div>
+
+            <div class="glass shadow-soft rounded-3xl p-6 sm:p-10">
+                <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                    <div class="text-start">
+                        <p data-i18n="subtitle" class="text-sm text-sky-200/90 font-medium">هاریکارێ سەبنێتێ یێ کارلێکەر</p>
+                        <h1 data-i18n="title" class="text-3xl sm:text-5xl font-extrabold tracking-tight mt-1">ئەنجامدانا سەبنێتێ ب ساناهی</h1>
+                        <p data-i18n="desc" class="mt-4 text-slate-200/90 max-w-2xl leading-relaxed">
+                            ناڤنیشانەکێ IPv4 دگەل CIDR بنڤیسە. ئێکسەر نێتۆرک، بروودکاست، رێژەیا بکاردهێت، و دیمەنەکێ سروشتی ببینە.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button class="preset px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition-colors" data-cidr="24">/24</button>
+                        <button class="preset px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition-colors" data-cidr="30">/30</button>
+                        <button id="toggleBinary" data-i18n="btn-binary" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/25 border border-sky-300/20 text-sky-200 transition-colors">نیشاندان/ڤەشارتنا باینەری</button>
+                    </div>
+                </div>
+
+                <!-- Quick guide -->
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-5 text-start">
+                        <div data-i18n="step1" class="text-xs font-bold uppercase tracking-wider text-sky-400">پێنگاڤا ١</div>
+                        <div data-i18n="step1-title" class="font-bold text-lg mt-1">IP + /CIDR بنڤیسە</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-5 text-start">
+                        <div data-i18n="step2" class="text-xs font-bold uppercase tracking-wider text-sky-400">پێنگاڤا ٢</div>
+                        <div data-i18n="step2-title" class="font-bold text-lg mt-1">ئەنجامان بخوینە</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-5 text-start">
+                        <div data-i18n="step3" class="text-xs font-bold uppercase tracking-wider text-sky-400">پێنگاڤا ٣</div>
+                        <div data-i18n="step3-title" class="font-bold text-lg mt-1">ل دابەشکرنێ بگەهە</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 pb-16 -mt-8 relative">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- INPUT CARD -->
+            <section class="lg:col-span-5 rounded-3xl bg-slate-900/80 border border-white/10 shadow-soft p-6">
+                <h2 data-i18n="input-h" class="text-xl font-bold">تێبینین (Inputs)</h2>
+                <p data-i18n="input-p" class="text-slate-400 mt-1">ب ساناهی بنڤیسە: ٤ پارچە + CIDR.</p>
+
+                <div class="mt-6 space-y-6">
+                    <div class="text-start">
+                        <label data-i18n="ip-label" class="block text-sm font-semibold text-slate-300 mb-3">ناڤنیشانێ IPv4</label>
+                        <div class="flex items-center gap-2 justify-start" dir="ltr">
+                            <input id="o1" type="number" min="0" max="255" value="192" class="w-full rounded-xl bg-slate-950 border border-white/10 px-2 py-3 outline-none focus:ring-2 focus:ring-sky-400/50 transition-all">
+                            <span class="text-slate-500 font-bold">.</span>
+                            <input id="o2" type="number" min="0" max="255" value="168" class="w-full rounded-xl bg-slate-950 border border-white/10 px-2 py-3 outline-none focus:ring-2 focus:ring-sky-400/50 transition-all">
+                            <span class="text-slate-500 font-bold">.</span>
+                            <input id="o3" type="number" min="0" max="255" value="1" class="w-full rounded-xl bg-slate-950 border border-white/10 px-2 py-3 outline-none focus:ring-2 focus:ring-sky-400/50 transition-all">
+                            <span class="text-slate-500 font-bold">.</span>
+                            <input id="o4" type="number" min="0" max="255" value="10" class="w-full rounded-xl bg-slate-950 border border-white/10 px-2 py-3 outline-none focus:ring-2 focus:ring-sky-400/50 transition-all">
+                        </div>
+                    </div>
+
+                    <div class="text-start">
+                        <label data-i18n="cidr-label" class="block text-sm font-semibold text-slate-300 mb-3">CIDR / پێشگر</label>
+                        <div class="flex items-center gap-4">
+                            <div class="flex items-center gap-2 bg-slate-950 px-4 py-3 rounded-xl border border-white/10">
+                                <span class="text-slate-500 font-bold">/</span>
+                                <input id="cidr" type="number" min="0" max="32" value="24" class="w-12 bg-transparent outline-none">
+                            </div>
+                            <div class="text-sm">
+                                <span data-i18n="mask-label" class="text-slate-400">ماسک:</span>
+                                <div id="maskText" class="font-bold text-slate-100 mono text-lg">255.255.255.0</div>
+                            </div>
+                        </div>
+                        <input id="cidrSlider" type="range" min="0" max="32" value="24" class="mt-4 w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500">
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-5">
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="text-center sm:text-start">
+                                <div data-i18n="net-bits-label" class="text-xs text-slate-400 font-bold uppercase">بیتێن نێتۆرکێ</div>
+                                <div id="netBits" class="text-2xl font-black text-sky-400">24</div>
+                            </div>
+                            <div class="text-center sm:text-start">
+                                <div data-i18n="host-bits-label" class="text-xs text-slate-400 font-bold uppercase">بیتێن هوستی</div>
+                                <div id="hostBits" class="text-2xl font-black text-rose-400">8</div>
+                            </div>
+                            <div class="text-center sm:text-end">
+                                <div data-i18n="usable-hosts-label" class="text-xs text-slate-400 font-bold uppercase">ئامێرێن بکاردهێن</div>
+                                <div id="hosts" class="text-2xl font-black text-emerald-400">254</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Binary View -->
+                <div id="binaryWrap" class="mt-6 hidden animate-fade-in">
+                    <h3 data-i18n="binary-h" class="font-bold text-slate-200 mb-3 text-start">پارچەکرنا باینەری (Binary)</h3>
+                    <div id="binary" dir="ltr" class="overflow-x-auto whitespace-nowrap rounded-2xl bg-slate-950 border border-white/10 p-4"></div>
+                </div>
+            </section>
+
+            <!-- OUTPUT CARD -->
+            <section class="lg:col-span-7 rounded-3xl bg-slate-900/80 border border-white/10 shadow-soft p-6">
+                <div class="flex items-start justify-between gap-4 flex-wrap mb-6">
+                    <div class="text-start">
+                        <h2 data-i18n="result-h" class="text-xl font-bold">ئەنجامێن کۆتایی</h2>
+                        <p data-i18n="result-p" class="text-slate-400 mt-1">ئەڤە ئەو ٥ ژمارێن گرنگن یێن تو پێدڤی دبی.</p>
+                    </div>
+                    <div class="rounded-2xl bg-sky-500/10 border border-sky-500/20 px-5 py-3">
+                        <div data-i18n="class-label" class="text-xs text-sky-300/70 font-bold uppercase mb-1">کلاسا IP</div>
+                        <div id="ipClass" class="text-lg font-black text-sky-400">Class C</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-5 text-start transition-all hover:border-white/20">
+                        <div data-i18n="net-addr-label" class="text-xs font-bold text-slate-400 uppercase mb-2">ناڤنیشانێ نێتۆرکێ (Network)</div>
+                        <div id="netAddr" class="mono text-xl font-bold text-slate-100">192.168.1.0</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-5 text-start transition-all hover:border-white/20">
+                        <div data-i18n="bc-addr-label" class="text-xs font-bold text-slate-400 uppercase mb-2">ناڤنیشانێ بروودکاستێ (Broadcast)</div>
+                        <div id="bcAddr" class="mono text-xl font-bold text-slate-100">192.168.1.255</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-5 text-start transition-all hover:border-white/20">
+                        <div data-i18n="first-ip-label" class="text-xs font-bold text-slate-400 uppercase mb-2">ئێکەم IP یێ بکاردهێت</div>
+                        <div id="firstIp" class="mono text-xl font-bold text-emerald-400">192.168.1.1</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-5 text-start transition-all hover:border-white/20">
+                        <div data-i18n="last-ip-label" class="text-xs font-bold text-slate-400 uppercase mb-2">دوماهیک IP یێ بکاردهێت</div>
+                        <div id="lastIp" class="mono text-xl font-bold text-rose-400">192.168.1.254</div>
+                    </div>
+                </div>
+
+                <!-- Landscape Visualization -->
+                <div class="mt-8 rounded-3xl overflow-hidden border border-white/10 bg-slate-950/60">
+                    <div class="p-5 text-start">
+                        <h3 data-i18n="landscape-h" class="font-bold text-lg">دیمەنێ سروشتی (Intuition)</h3>
+                        <p id="landscape-desc" class="text-sm text-slate-400 mt-1">بیتێن نێتۆرکێ = چیا، بیتێن هوستی = خانی.</p>
+                    </div>
+                    <div class="relative h-56 bg-gradient-to-b from-sky-500/10 via-indigo-500/5 to-slate-950">
+                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 1200 280" preserveAspectRatio="none">
+              <path id="mountains" d="M0,230 C180,150 300,250 440,160 L1200,280 L0,280 Z" fill="rgba(59,130,246,0.4)" opacity="0.9"></path>
+              <rect x="0" y="215" width="1200" height="65" fill="rgba(2,6,23,0.95)"></rect>
+              <g id="houses" opacity="0.9"></g>
+            </svg>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="border-t border-white/10 py-10 text-center">
+        <div id="footer-text" class="text-slate-500 font-medium">Prepared By Ali Zebari</div>
+        <div class="mt-2 text-xs text-slate-600 mono">IPv4 Subnet Explorer v2.0</div>
+    </footer>
+
+    <script>
+        // --- TRANSLATION DATA ---
+        const translations = {
+            en: {
+                tabTitle: "Subnetting Made Easy — IPv4 Explorer",
+                subtitle: "Interactive subnetting helper",
+                title: "Subnetting Made Easy",
+                desc: "Type an IPv4 address + CIDR. Instantly see Network, Broadcast, usable range, and a simple landscape view.",
+                "btn-binary": "Show/Hide Binary",
+                step1: "Step 1",
+                "step1-title": "Enter IP + /CIDR",
+                step2: "Step 2",
+                "step2-title": "Read the results",
+                step3: "Step 3",
+                "step3-title": "Understand the split",
+                "input-h": "Inputs",
+                "input-p": "Keep it simple: 4 octets + one /CIDR.",
+                "ip-label": "IPv4 Address",
+                "cidr-label": "CIDR / Prefix",
+                "mask-label": "Mask:",
+                "net-bits-label": "Network Bits",
+                "host-bits-label": "Host Bits",
+                "usable-hosts-label": "Usable Hosts",
+                "binary-h": "Binary Split",
+                "result-h": "Final Results",
+                "result-p": "These are the 5 essential numbers you need.",
+                "class-label": "IP Class",
+                "net-addr-label": "Network Address",
+                "bc-addr-label": "Broadcast Address",
+                "first-ip-label": "First Usable IP",
+                "last-ip-label": "Last Usable IP",
+                "landscape-h": "Landscape Visualization",
+                "landscape-p": "Network bits = Mountains, Host bits = Houses",
+                footer: "Prepared By Ali Zebari",
+                classPrefix: "Class",
+                langBtn: "کوردی (بەهدینی)"
+            },
+            ku: {
+                tabTitle: "ئەنجامدانا سەبنێتێ ب ساناهی — IPv4 Explorer",
+                subtitle: "هاریکارێ سەبنێتێ یێ کارلێکەر",
+                title: "ئەنجامدانا سەبنێت ب ساناهی",
+                desc: "ناڤنیشانەکێ IPv4 دگەل CIDR بنڤیسە. ئێکسەر نێتۆرک، بروودکاست، رێژەیا بکاردهێت، و دیمەنەکێ سروشتی ببینە.",
+                "btn-binary": "نیشاندان/ڤەشارتنا باینەری",
+                step1: "پێنگاڤا ١",
+                "step1-title": "IP + /CIDR بنڤیسە",
+                step2: "پێنگاڤا ٢",
+                "step2-title": "ئەنجامان بخوینە",
+                step3: "پێنگاڤا ٣",
+                "step3-title": "ل دابەشکرنێ بگەهە",
+                "input-h": "تێبینین (Inputs)",
+                "input-p": "ب ساناهی بنڤیسە: ٤ پارچە + CIDR.",
+                "ip-label": "ناڤنیشانێ IPv4",
+                "cidr-label": "CIDR / پێشگر",
+                "mask-label": "ماسک:",
+                "net-bits-label": "بیتێن نێتۆرکێ",
+                "host-bits-label": "بیتێن هوستی",
+                "usable-hosts-label": "ئامێرێن بکاردهێن",
+                "binary-h": "پارچەکرنا باینەری (Binary)",
+                "result-h": "ئەنجامێن کۆتایی",
+                "result-p": "ئەڤە ئەو ٥ ژمارێن گرنگن یێن تو پێدڤی دبی.",
+                "class-label": "کلاسا IP",
+                "net-addr-label": "ناڤنیشانێ نێتۆرکێ (Network)",
+                "bc-addr-label": "ناڤنیشانێ بروودکاستێ (Broadcast)",
+                "first-ip-label": "ئێکەم IP یێ بکاردهێت",
+                "last-ip-label": "دوماهیک IP یێ بکاردهێت",
+                "landscape-h": "دیمەنێ سروشتی (Intuition)",
+                "landscape-p": "بیتێن نێتۆرکێ = چیا، بیتێن هوستی = خانی.",
+                footer: "ئامادەکردن ژ لایێ عەلی زێباری ڤە",
+                classPrefix: "کلاسا",
+                langBtn: "English"
+            }
+        };
+
+        let currentLang = 'ku';
+
+        function updateUI() {
+            const langData = translations[currentLang];
+            const html = document.getElementById('html-tag');
+
+            // Update Direction and Lang
+            html.dir = (currentLang === 'ku') ? 'rtl' : 'ltr';
+            html.lang = currentLang;
+
+            // Update Tab Title
+            document.getElementById('tab-title').textContent = langData.tabTitle;
+
+            // Update Language Switcher Button
+            document.getElementById('langText').textContent = langData.langBtn;
+
+            // Update All elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (langData[key]) el.textContent = langData[key];
+            });
+
+            // Special handling
+            document.getElementById('landscape-desc').textContent = langData["landscape-p"];
+            document.getElementById('footer-text').textContent = langData.footer;
+
+            calculate(); // Refresh calculations to update class names
+        }
+
+        // --- LOGIC HELPER ---
+        const $ = (id) => document.getElementById(id);
+
+        function clamp(n, min, max, fallback) {
+            n = parseInt(n, 10);
+            return isNaN(n) ? fallback : Math.max(min, Math.min(max, n));
+        }
+
+        function octets() {
+            return [clamp($("o1").value, 0, 255, 0), clamp($("o2").value, 0, 255, 0), clamp($("o3").value, 0, 255, 0), clamp($("o4").value, 0, 255, 0)];
+        }
+
+        function calcMask(cidr) {
+            const m = [0, 0, 0, 0];
+            for (let i = 0; i < 4; i++) {
+                const bits = Math.min(8, Math.max(0, cidr - i * 8));
+                if (bits > 0) m[i] = 256 - Math.pow(2, 8 - bits);
+            }
+            return m;
+        }
+
+        function toBin(x) {
+            return x.toString(2).padStart(8, "0");
+        }
+
+        function calculate() {
+            const ip = octets();
+            const cidr = clamp($("cidr").value, 0, 32, 24);
+            $("cidrSlider").value = cidr;
+
+            const mask = calcMask(cidr);
+            const wildcard = mask.map(o => 255 - o);
+            const network = ip.map((o, i) => (o & mask[i]));
+            const broadcast = ip.map((o, i) => (o | wildcard[i]));
+
+            const first = [...network];
+            first[3]++;
+            const last = [...broadcast];
+            last[3]--;
+
+            // Update UI Numbers
+            $("maskText").textContent = mask.join(".");
+            $("netAddr").textContent = network.join(".");
+            $("bcAddr").textContent = broadcast.join(".");
+
+            if (cidr >= 31) {
+                $("firstIp").textContent = network.join(".");
+                $("lastIp").textContent = broadcast.join(".");
+                $("hosts").textContent = (cidr === 31) ? "2" : "1";
+            } else {
+                $("firstIp").textContent = first.join(".");
+                $("lastIp").textContent = last.join(".");
+                $("hosts").textContent = (Math.pow(2, 32 - cidr) - 2).toLocaleString();
+            }
+
+            // IP Class
+            const prefix = translations[currentLang].classPrefix;
+            let cls = "Reserved";
+            if (ip[0] >= 1 && ip[0] <= 126) cls = `${prefix} A`;
+            else if (ip[0] >= 128 && ip[0] <= 191) cls = `${prefix} B`;
+            else if (ip[0] >= 192 && ip[0] <= 223) cls = `${prefix} C`;
+            $("ipClass").textContent = cls;
+
+            $("netBits").textContent = cidr;
+            $("hostBits").textContent = 32 - cidr;
+
+            renderBinary(ip, cidr);
+            visualize(cidr);
+        }
+
+        function renderBinary(ipOctets, cidr) {
+            const wrap = $("binary");
+            wrap.innerHTML = "";
+            for (let i = 0; i < 4; i++) {
+                const bin = toBin(ipOctets[i]);
+                for (let j = 0; j < 8; j++) {
+                    const bitIdx = i * 8 + j;
+                    const span = document.createElement("span");
+                    span.className = `bit ${bitIdx < cidr ? 'net' : 'host'} ${j===0 && i!==0 ? 'ml-0' : ''}`;
+                    span.textContent = bin[j];
+                    wrap.appendChild(span);
+                }
+                if (i < 3) wrap.innerHTML += '<span class="mx-1.5 text-slate-600 font-bold">.</span>';
+            }
+        }
+
+        function visualize(cidr) {
+            const hostBits = 32 - cidr;
+            // Mountains
+            const peak = 160 - (cidr * 2);
+            $("mountains").setAttribute("d", `M0,230 C200,${peak+40} 400,${peak} 600,${peak+20} C800,${peak-20} 1000,${peak+40} 1200,230 L1200,280 L0,280 Z`);
+
+            // Houses
+            const g = $("houses");
+            g.innerHTML = "";
+            const houseCount = Math.min(18, Math.round(hostBits / 1.5));
+            for (let i = 0; i < houseCount; i++) {
+                const x = 60 + (i * 60);
+                g.innerHTML += `<rect x="${x}" y="200" width="22" height="16" rx="2" fill="rgba(244,63,94,0.5)"/>
+                        <path d="M${x-3} 200 L${x+11} 190 L${x+25} 200 Z" fill="rgba(244,63,94,0.8)"/>`;
+            }
+        }
+
+        // --- EVENTS ---
+        $("langSwitcher").addEventListener("click", () => {
+            currentLang = (currentLang === 'ku') ? 'en' : 'ku';
+            updateUI();
+        });
+
+        ["o1", "o2", "o3", "o4", "cidr"].forEach(id => $(id).addEventListener("input", calculate));
+        $("cidrSlider").addEventListener("input", (e) => {
+            $("cidr").value = e.target.value;
+            calculate();
+        });
+        $("toggleBinary").addEventListener("click", () => $("binaryWrap").classList.toggle("hidden"));
+        document.querySelectorAll(".preset").forEach(b => b.addEventListener("click", () => {
+            $("cidr").value = b.dataset.cidr;
+            calculate();
+        }));
+
+        // Init
+        updateUI();
+    </script>
+</body>
+
+</html>
